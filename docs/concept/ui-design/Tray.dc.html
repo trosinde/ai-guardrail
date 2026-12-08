@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tray icon, tooltip and menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BD3}a:hover{color:#1F3F99}
+</style>
+</helmet>
+<div style="width: 880px; height: 640px; box-sizing: border-box; padding: 40px; background: #E9ECF1; font-family: 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif; color: #1B1F24; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 600">Tray icon: status at a glance</h1>
+<p style="margin: 0; font-size: 14px; color: #4A515C">AI spark inside a frame, with a status dot. Hover shows the tooltip, right-click the menu, double-click opens the main window.</p>
+</div>
+
+<section aria-label="Icon states" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 10px; padding: 18px; display: flex; align-items: center; gap: 16px">
+<svg width="56" height="56" viewBox="0 0 32 32" role="img" aria-label="Icon green"><rect x="3" y="3" width="24" height="24" rx="7" fill="#5B3FD6"></rect><rect x="6.5" y="6.5" width="17" height="17" rx="4.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.3"></rect><path d="M15 8C15.6 12.2 17.8 14.4 22 15C17.8 15.6 15.6 17.8 15 22C14.4 17.8 12.2 15.6 8 15C12.2 14.4 14.4 12.2 15 8Z" fill="#FFFFFF"></path><circle cx="25" cy="25" r="5.5" fill="#1E8E3E" stroke="#FFFFFF" stroke-width="1.5"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Green</span><span style="font-size: 13px; color: #4A515C">All within limits</span></div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 10px; padding: 18px; display: flex; align-items: center; gap: 16px">
+<svg width="56" height="56" viewBox="0 0 32 32" role="img" aria-label="Icon yellow"><rect x="3" y="3" width="24" height="24" rx="7" fill="#5B3FD6"></rect><rect x="6.5" y="6.5" width="17" height="17" rx="4.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.3"></rect><path d="M15 8C15.6 12.2 17.8 14.4 22 15C17.8 15.6 15.6 17.8 15 22C14.4 17.8 12.2 15.6 8 15C12.2 14.4 14.4 12.2 15 8Z" fill="#FFFFFF"></path><circle cx="25" cy="25" r="5.5" fill="#F2C200" stroke="#FFFFFF" stroke-width="1.5"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Yellow</span><span style="font-size: 13px; color: #4A515C">Threshold near</span></div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 10px; padding: 18px; display: flex; align-items: center; gap: 16px">
+<svg width="56" height="56" viewBox="0 0 32 32" role="img" aria-label="Icon red"><rect x="3" y="3" width="24" height="24" rx="7" fill="#5B3FD6"></rect><rect x="6.5" y="6.5" width="17" height="17" rx="4.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.3"></rect><path d="M15 8C15.6 12.2 17.8 14.4 22 15C17.8 15.6 15.6 17.8 15 22C14.4 17.8 12.2 15.6 8 15C12.2 14.4 14.4 12.2 15 8Z" fill="#FFFFFF"></path><circle cx="25" cy="25" r="5.5" fill="#D11F2C" stroke="#FFFFFF" stroke-width="1.5"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">Red</span><span style="font-size: 13px; color: #4A515C">Action blocked</span></div>
+</div>
+</section>
+
+<div style="flex: 1; position: relative; background: #DCE3EC; border-radius: 10px; overflow: hidden">
+
+<div style="position: absolute; left: 40px; bottom: 64px; width: 300px; background: #FFFFFF; border: 1px solid #C9CED6; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<span style="font-weight: 600">AI Guardrail Monitor</span>
+<span>Model: <strong>Claude Sonnet</strong></span>
+<span>Session: 184,230 in / 12,870 out</span>
+<span style="color: #4A515C">C:\repos\mcp-azure_devops · Skill apply</span>
+<span style="font-size: 11px; color: #4A515C; margin-top: 2px">Tooltip on hover · sample data</span>
+</div>
+
+<div role="menu" aria-label="Context menu" style="position: absolute; right: 96px; bottom: 64px; width: 240px; background: #FFFFFF; border: 1px solid #C9CED6; border-radius: 8px; padding: 6px; display: flex; flex-direction: column">
+<button role="menuitem" style="font: inherit; font-size: 13px; font-weight: 600; text-align: left; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: #E6ECFB; color: #1B1F24">Open main window</button>
+<button role="menuitem" style="font: inherit; font-size: 13px; text-align: left; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #1B1F24">Pause guardrails</button>
+<button role="menuitem" style="font: inherit; font-size: 13px; text-align: left; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #1B1F24">Settings</button>
+<div style="height: 1px; background: #DDE1E7; margin: 4px 6px"></div>
+<button role="menuitem" style="font: inherit; font-size: 13px; text-align: left; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #1B1F24">Check for updates</button>
+<button role="menuitem" style="font: inherit; font-size: 13px; text-align: left; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #1B1F24">Exit</button>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: #202327; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 18px">
+<span style="font-size: 12px; color: #C9CED6" aria-hidden="true">^</span>
+<span style="width: 32px; height: 32px; border-radius: 6px; background: #3A3F46; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 32 32" role="img" aria-label="Tray icon"><rect x="3" y="3" width="24" height="24" rx="7" fill="#8B7BF0"></rect><rect x="6.5" y="6.5" width="17" height="17" rx="4.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.3"></rect><path d="M15 8C15.6 12.2 17.8 14.4 22 15C17.8 15.6 15.6 17.8 15 22C14.4 17.8 12.2 15.6 8 15C12.2 14.4 14.4 12.2 15 8Z" fill="#FFFFFF"></path><circle cx="25" cy="25" r="6" fill="#1E8E3E" stroke="#202327" stroke-width="1.5"></circle></svg>
+</span>
+<span style="font-size: 12px; color: #E9ECF1">EN</span>
+<span style="font-size: 12px; color: #E9ECF1; text-align: right; line-height: 1.3">10:15<br>2026-11-27</span>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
