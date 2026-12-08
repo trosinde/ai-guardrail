@@ -23,16 +23,32 @@ public sealed record ServiceSettings
         }
 
         var s = JsonSerializer.Deserialize<ServiceSettings>(File.ReadAllText(file), Json.File) ?? new ServiceSettings();
-        if (s.HttpPort is < 1 or > 65535 || s.HttpsPort is < 1 or > 65535 || s.HttpPort == s.HttpsPort)
+        try
         {
-            throw new InvalidDataException("settings.json: httpPort and httpsPort must be different ports between 1 and 65535.");
+            s.Validate();
         }
-
-        if (s.RetentionDays is < 1 or > 365)
+        catch (InvalidDataException ex)
         {
-            throw new InvalidDataException("settings.json: retentionDays must be between 1 and 365.");
+            throw new InvalidDataException("settings.json: " + ex.Message, ex);
         }
 
         return s;
     }
+
+    /// <summary>Throws <see cref="InvalidDataException"/> with a message for the user.</summary>
+    public void Validate()
+    {
+        var s = this;
+        if (s.HttpPort is < 1 or > 65535 || s.HttpsPort is < 1 or > 65535 || s.HttpPort == s.HttpsPort)
+        {
+            throw new InvalidDataException("httpPort and httpsPort must be different ports between 1 and 65535.");
+        }
+
+        if (s.RetentionDays is < 1 or > 365)
+        {
+            throw new InvalidDataException("retentionDays must be between 1 and 365.");
+        }
+    }
+
+    public void Save(string file) => FileUtil.WriteAllTextAtomic(file, JsonSerializer.Serialize(this, Json.File));
 }

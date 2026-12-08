@@ -30,6 +30,7 @@
 ## 6. Pipe API, logging, host
 
 - [x] 6.1 Pipe protocol, server, client; hello/version; status, sessions.list, events.recent, subscribe, shutdown. Verify: `ServiceTests.Pipe_*`.
+- [x] 6.4 `settings.get`, `settings.update`, `intake.test`, so the manager can show the hook and OTLP URLs, change ports and test the intake without editing files. Verify: `ServiceTests.Settings_show_urls_and_are_saved_over_the_pipe`, `Intake_test_checks_both_endpoints_and_stores_nothing`.
 - [x] 6.2 Windows pipe ACL. Verify: `PipeAclTests` in the Windows CI job.
 - [x] 6.3 File log with retention, no prompt texts or token; retention service; single instance. Verify: `ServiceTests.File_log_never_contains_prompt_text_or_token`.
 

@@ -43,3 +43,42 @@ time events were stored.
 
 - **WHEN** a subscribed client is connected and a hook event is stored
 - **THEN** the client receives `events.stored` with count 1
+
+### Requirement: Intake URLs over the pipe
+
+The service SHALL answer `settings.get` with the saved settings, the hook URL template
+`<http>/hooks/{client}/{event}?location={location}`, the OTLP HTTP and HTTPS URLs, the path of the
+certificate PEM and whether a restart is required.
+
+#### Scenario: URLs for copying
+
+- **WHEN** the manager sends `settings.get` to a service on the default ports
+- **THEN** the hook URL template starts with `http://127.0.0.1:4318/hooks/`
+
+### Requirement: Settings changed only through the service
+
+`settings.update` SHALL validate the given fields, save `settings.json` and return the same result as
+`settings.get`; invalid values SHALL get `bad_request` with a message for the user and change nothing.
+The manager SHALL NOT edit `settings.json` itself.
+
+#### Scenario: Port changed in the manager
+
+- **WHEN** the manager sends `settings.update` with `httpPort: 5318`
+- **THEN** `settings.json` holds 5318 and the result reports `restartRequired: true`
+
+#### Scenario: Same port twice
+
+- **WHEN** the manager sends a `httpsPort` equal to the `httpPort`
+- **THEN** the response carries `bad_request` with
+  `httpPort and httpsPort must be different ports between 1 and 65535.` and nothing is saved
+
+### Requirement: Intake self-test
+
+The service SHALL answer `intake.test` by sending an empty, authenticated OTLP trace export to its own
+HTTP and HTTPS endpoint (the HTTPS check trusting only the loopback certificate's PEM) and SHALL report
+per endpoint its name, URL, result, HTTP status, error and duration. The test SHALL store no event.
+
+#### Scenario: Both endpoints work
+
+- **WHEN** the manager runs `intake.test` on a running service
+- **THEN** both endpoints report OK with status 200 and the event count is unchanged

@@ -20,7 +20,9 @@ events and OpenTelemetry data, stores them and offers them to the manager. Every
 - SQLite store `%LOCALAPPDATA%\AiGuardrailData\ai-guardrail.db` with the tables `session`, `prompt`,
   `event`, `token_usage`; 30-day retention.
 - Named pipe API version 1 (`hello`, `status`, `sessions.list`, `events.recent`, `subscribe`,
-  `shutdown`) with live event `events.stored`; pipe restricted to the current user's SID.
+  `shutdown`, plus `settings.get`, `settings.update` and `intake.test` so the manager can show the
+  intake URLs, change ports and test the intake without editing files) with live event
+  `events.stored`; pipe restricted to the current user's SID.
 - Daily file log with 30-day retention, without prompt texts or tokens.
 - CI: the placeholder becomes restore, build and test; additional job `Core tests (Linux)`.
 - Synthetic test payloads built from the documented fields; real recordings follow (task 7.1).

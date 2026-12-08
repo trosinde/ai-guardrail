@@ -67,8 +67,10 @@ copilot
 
 Frames: 4-byte little-endian length + UTF-8 JSON `{kind, id, name, data, error, errorMessage}`.
 Send `hello` (`{apiVersion: 1, clientName}`) first. Methods: `status`, `sessions.list`
-(`{limit}`), `events.recent` (`{limit, afterId}`), `subscribe` (then events `events.stored`),
-`shutdown`. Use `AiGuardrail.Core.Ipc.PipeClient` from .NET.
+(`{limit}`), `events.recent` (`{limit, afterId}`), `settings.get`, `settings.update`
+(`{httpPort, httpsPort, retentionDays}`, each optional), `intake.test` (checks both intake
+endpoints), `subscribe` (then events `events.stored`), `shutdown`. The manager changes settings only
+through `settings.update`, never by editing `settings.json`. Use `AiGuardrail.Core.Ipc.PipeClient` from .NET.
 
 ## Repository setup
 

@@ -240,6 +240,47 @@ public class ServiceTests
     }
 
     [Fact]
+    public async Task Intake_test_checks_both_endpoints_and_stores_nothing()
+    {
+        await using var svc = await ServiceFixture.StartAsync();
+        await using var pipe = await svc.PipeAsync();
+        var result = await pipe.RequestAsync<IntakeTestResult>(PipeMethods.IntakeTest, ct: Ct);
+
+        Assert.True(result.AllOk, string.Join("; ", result.Endpoints.Select(e => $"{e.Name}: {e.Error}")));
+        Assert.Equal(2, result.Endpoints.Count);
+        Assert.StartsWith(svc.HttpUrl, result.Endpoints[0].Url);
+        Assert.StartsWith(svc.HttpsUrl, result.Endpoints[1].Url);
+        Assert.All(result.Endpoints, e => Assert.Equal(200, e.StatusCode));
+        Assert.Equal(0, svc.Store.Counts().Events);
+        Assert.Equal(0, (await pipe.RequestAsync<StatusResult>(PipeMethods.Status, ct: Ct)).RejectedRequests);
+    }
+
+    [Fact]
+    public async Task Settings_show_urls_and_are_saved_over_the_pipe()
+    {
+        await using var svc = await ServiceFixture.StartAsync();
+        await using var pipe = await svc.PipeAsync();
+
+        var s = await pipe.RequestAsync<SettingsResult>(PipeMethods.SettingsGet, ct: Ct);
+        Assert.Equal(4318, s.Saved.HttpPort);
+        Assert.Equal(svc.HttpUrl + "/hooks/{client}/{event}?location={location}", s.HookUrlTemplate);
+        Assert.Equal(svc.HttpsUrl + "/otlp/{client}", s.OtlpHttpsUrl);
+        Assert.Equal(svc.Paths.IntakeCertificatePemFile, s.CertificateFile);
+
+        var updated = await pipe.RequestAsync<SettingsResult>(PipeMethods.SettingsUpdate, new SettingsUpdate(HttpPort: 5318, RetentionDays: 14), Ct);
+        Assert.Equal(5318, updated.Saved.HttpPort);
+        Assert.Equal(4319, updated.Saved.HttpsPort);
+        Assert.Equal(14, updated.Saved.RetentionDays);
+        Assert.True(updated.RestartRequired);
+        Assert.Equal(5318, ServiceSettings.Load(svc.Paths.SettingsFile).HttpPort);
+
+        var clash = await pipe.SendAsync(PipeMethods.SettingsUpdate, new SettingsUpdate(HttpsPort: 5318), Ct);
+        Assert.Equal(PipeErrors.BadRequest, clash.Error);
+        Assert.Equal("httpPort and httpsPort must be different ports between 1 and 65535.", clash.ErrorMessage);
+        Assert.Equal(4319, ServiceSettings.Load(svc.Paths.SettingsFile).HttpsPort);
+    }
+
+    [Fact]
     public async Task File_log_never_contains_prompt_text_or_token()
     {
         await using var svc = await ServiceFixture.StartAsync(fileLog: true);

@@ -87,6 +87,15 @@ data). The client must send `hello` with `apiVersion: 1` first; other versions g
 stops the service with exit code 1 and a message on stderr; one service per user and data root
 (named mutex).
 
+### D9 – URLs, settings and self-test through the pipe (owner request, 2026-12-08)
+
+Users should see and check the hook and OTLP URLs in the manager instead of reading files. The pipe
+therefore offers `settings.get` (saved settings plus the URLs the intake really listens on, ready to
+copy), `settings.update` (validated, written by the service; port changes need a restart) and
+`intake.test` (the service posts an empty, authenticated OTLP request to its own endpoints, HTTPS with
+the PEM only, as Copilot CLI would). Change 5 shows this in the manager (settings and installations
+views with "Test" and "Copy" actions); Change 3 reuses `intake.test` after setting up a client.
+
 ## Risks / Trade-offs
 
 - **Port 4318 taken by another collector** → the service does not start; the manager (Change 5)

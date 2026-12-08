@@ -21,6 +21,15 @@ public static class PipeMethods
     public const string SessionsList = "sessions.list";
     public const string EventsRecent = "events.recent";
 
+    /// <summary>Saved settings plus the URLs the intake listens on (for display and copying in the UI).</summary>
+    public const string SettingsGet = "settings.get";
+
+    /// <summary>Validates and saves settings.json; port changes take effect after a restart.</summary>
+    public const string SettingsUpdate = "settings.update";
+
+    /// <summary>The service sends an empty, authenticated OTLP request to its own HTTP and HTTPS endpoint.</summary>
+    public const string IntakeTest = "intake.test";
+
     /// <summary>Starts live events on this connection (<see cref="PipeEvents.EventsStored"/>).</summary>
     public const string Subscribe = "subscribe";
 
@@ -107,6 +116,25 @@ public sealed record StatusResult(
     long RejectedRequests);
 
 public sealed record ListParams(int Limit = 100, long AfterId = 0);
+
+/// <summary>
+/// <see cref="Saved"/> is settings.json; the URLs are those the running intake actually listens on.
+/// <see cref="RestartRequired"/>: saved ports differ from the active ones.
+/// </summary>
+public sealed record SettingsResult(
+    ServiceSettings Saved,
+    string? HookUrlTemplate,
+    string? OtlpHttpUrl,
+    string? OtlpHttpsUrl,
+    string CertificateFile,
+    bool RestartRequired);
+
+/// <summary>Fields left null keep their saved value.</summary>
+public sealed record SettingsUpdate(int? HttpPort = null, int? HttpsPort = null, int? RetentionDays = null);
+
+public sealed record EndpointCheck(string Name, string? Url, bool Ok, int? StatusCode, string? Error, long DurationMs);
+
+public sealed record IntakeTestResult(bool AllOk, IReadOnlyList<EndpointCheck> Endpoints);
 
 public sealed record EventsStoredData(int Count, DateTimeOffset At);
 
