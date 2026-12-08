@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  build-test:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Placeholder until Change 1 adds the solution (setup-repository, design D3).
+      - name: Check solution
+        id: sln
+        shell: pwsh
+        run: |
+          if (Test-Path AiGuardrail.sln) {
+            "present=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output 'No solution yet – nothing to build'
+            "present=false" >> $env:GITHUB_OUTPUT
+          }
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.sln.outputs.present == 'true'
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        if: steps.sln.outputs.present == 'true'
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'dotnet-tools.json', '**/global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        if: steps.sln.outputs.present == 'true'
+        run: dotnet restore AiGuardrail.sln
+
+      - name: Build
+        if: steps.sln.outputs.present == 'true'
+        run: dotnet build AiGuardrail.sln -c Release --no-restore
+
+      - name: Test
+        if: steps.sln.outputs.present == 'true'
+        run: dotnet run --project tests/AiGuardrail.Tests -c Release --no-build -- -result-trx TestResults/AiGuardrail.Tests.trx
+
+      # Failed tests as annotations: readable on the run page and via the public API, without log access.
+      - name: Annotate failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem TestResults -Filter *.trx -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            [xml]$trx = Get-Content $_.FullName -Raw
+            foreach ($r in $trx.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed') {
+              $msg = "$($r.Output.ErrorInfo.Message)" -replace '\r?\n', ' ' -replace '%', '%25'
+              if ($msg.Length -gt 900) { $msg = $msg.Substring(0, 900) + ' ...' }
+              $title = "$($r.testName)" -replace '%', '%25' -replace ',', '%2C' -replace ':', '%3A'
+              Write-Output "::error title=$title::$msg"
+            }
+          }
+
+      - name: Upload test results
+        if: always() && steps.sln.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ runner.os }}
+          path: TestResults/
+          if-no-files-found: warn
+
+  openspec:
+    name: OpenSpec validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Validate specs
+        run: npx --yes @fission-ai/openspec@1.17.0 validate --all --strict

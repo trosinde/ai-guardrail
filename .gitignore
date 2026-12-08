@@ -1,0 +1,19 @@
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+*.binlog
+# never commit configs with secrets
+config.json
+*.pat
+
+# dev-only tools (tools/package.json)
+node_modules/
+.claude/worktrees/
+# signing material: only the public .cer belongs in the repo
+*.pfx
+*.p12

@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <!-- Package versions are pinned here. No new packages in Core, Service or Manager.Core without asking the owner. -->
+  <ItemGroup>
+  </ItemGroup>
+</Project>

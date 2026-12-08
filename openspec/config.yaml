@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  AI Guardrail: a local service (ai-guardrail.exe) that receives hook events and OpenTelemetry data
+  from AI coding clients (first client: GitHub Copilot) and shows model, tokens, sessions, OpenSpec
+  skills and directories; phase 2 blocks paths and enforces limits. A WPF tray app
+  (AiGuardrail.Manager.exe) is a pure client of the service over a named pipe.
+  Same foundation as AzDO MCP v2 (trosinde/AzDO-mcp) and Polarion MCP (trosinde/polarion-mcp).
+  - Concept: docs/concept/ai-guardrail-concept.md; UI design: docs/concept/ui-design/.
+  - Platform: Windows 10/11 only, .NET 10; WSL only as a source of hook and OTel data.
+    Everything runs as the normal user: no admin rights, no UAC, no writes outside the user profile.
+  - Product names: AiGuardrail (code, paths), ai-guardrail.exe (service),
+    AiGuardrail.Manager.exe (tray), data in %LOCALAPPDATA%\AiGuardrailData.
+  - Hook and OTLP intake on loopback only; manager talks to the service only via the named pipe.
+  - Development and tests run without a real Copilot, against recorded payloads and a simulator.
+  - No new NuGet packages in Core/Service/Manager.Core without asking the owner.
+  - Prompt texts only in the local database (30 days); no tokens or prompt texts in logs, tests or
+    commits. No real paths, user names or customer data anywhere in the repo; use placeholders such
+    as C:\Users\max.muster\src\proj-x.
+  - Everything in English: artifacts, user-facing UI strings, messages and the manual.
+
+rules:
+  specs:
+    - Quote UI strings exactly as the application shows them.
+  tasks:
+    - Every task states how it is verified (test name, command or manual check).
