@@ -27,40 +27,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Placeholder until Change 1 adds the solution (setup-repository, design D3).
       - name: Check solution
-        id: sln
         shell: pwsh
         run: |
-          if (Test-Path AiGuardrail.sln) {
-            "present=true" >> $env:GITHUB_OUTPUT
-          } else {
-            Write-Output 'No solution yet – nothing to build'
-            "present=false" >> $env:GITHUB_OUTPUT
+          if (-not (Test-Path AiGuardrail.sln)) {
+            Write-Output '::error::AiGuardrail.sln not found'
+            exit 1
           }
 
       - uses: actions/setup-dotnet@v6
-        if: steps.sln.outputs.present == 'true'
         with:
           global-json-file: global.json
 
       - uses: actions/cache@v6
-        if: steps.sln.outputs.present == 'true'
         with:
           path: ${{ env.NUGET_PACKAGES }}
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'dotnet-tools.json', '**/global.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Restore
-        if: steps.sln.outputs.present == 'true'
         run: dotnet restore AiGuardrail.sln
 
       - name: Build
-        if: steps.sln.outputs.present == 'true'
         run: dotnet build AiGuardrail.sln -c Release --no-restore
 
       - name: Test
-        if: steps.sln.outputs.present == 'true'
         run: dotnet run --project tests/AiGuardrail.Tests -c Release --no-build -- -result-trx TestResults/AiGuardrail.Tests.trx
 
       # Failed tests as annotations: readable on the run page and via the public API, without log access.
@@ -79,12 +70,35 @@ jobs:
           }
 
       - name: Upload test results
-        if: always() && steps.sln.outputs.present == 'true'
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ runner.os }}
           path: TestResults/
           if-no-files-found: warn
+
+  core-linux:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'Directory.Build.props', 'dotnet-tools.json', '**/global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build AiGuardrail.sln -c Release
+
+      - name: Test
+        run: dotnet run --project tests/AiGuardrail.Tests -c Release --no-build
 
   openspec:
     name: OpenSpec validate

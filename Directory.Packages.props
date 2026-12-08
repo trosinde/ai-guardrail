@@ -4,5 +4,7 @@
   </PropertyGroup>
   <!-- Package versions are pinned here. No new packages in Core, Service or Manager.Core without asking the owner. -->
   <ItemGroup>
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 </Project>

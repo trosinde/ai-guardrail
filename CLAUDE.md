@@ -41,8 +41,8 @@ owner approved the proposal (`/opsx:apply`), then pull request, then `/opsx:arch
 
 | Path | What |
 |---|---|
-| `src/AiGuardrail.Core` | event model, client adapters, OTLP decoding, SQLite store, pipe protocol (net10.0) |
-| `src/AiGuardrail.Service` | `ai-guardrail.exe`: Kestrel intake on loopback, pipe server (net10.0) |
+| `src/AiGuardrail.Core` | event model, client adapters, OTLP decoding, SQLite store, pipe protocol, intake token and loopback certificate (net10.0) |
+| `src/AiGuardrail.Service` | `ai-guardrail.exe`: Kestrel intake on loopback (HTTP 4318, HTTPS 4319), pipe server, retention, file log (net10.0) |
 | `src/AiGuardrail.Manager.Core` | view models, pipe client (net10.0, testable), from Change 5 |
 | `src/AiGuardrail.Manager` | WPF tray app (net10.0-windows), from Change 5 |
 | `tests/AiGuardrail.Tests` | xUnit v3; runs on Linux and Windows |

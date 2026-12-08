@@ -1,0 +1,9 @@
+{"resourceMetrics":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"github-copilot"}}]},
+ "scopeMetrics":[{"scope":{"name":"github.copilot"},"metrics":[
+  {"name":"gen_ai.client.inference.usage.input_tokens","unit":"{token}","sum":{"aggregationTemporality":2,"isMonotonic":true,
+   "dataPoints":[{"startTimeUnixNano":"1765195200000000000","timeUnixNano":"1765195260000000000","asInt":"5000",
+     "attributes":[{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4.5"}}]}]}},
+  {"name":"gen_ai.client.inference.operation.output_tokens","unit":"{token}","histogram":{"aggregationTemporality":"AGGREGATION_TEMPORALITY_DELTA",
+   "dataPoints":[{"timeUnixNano":"1765195260000000000","count":"2","sum":900,
+     "attributes":[{"key":"gen_ai.request.model","value":{"stringValue":"claude-sonnet-4.5"}}]}]}}
+ ]}]}]}
